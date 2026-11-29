@@ -1,7 +1,7 @@
-<tool id="neutrons_radar_pd_preparation_cuda_acceptance_prototype" name="RADAR-PD Diagnostic: CUDA trainer acceptance" version="0.1.14" hidden="true" profile="22.05">
+<tool id="neutrons_radar_pd_preparation_cuda_acceptance_prototype" name="RADAR-PD Diagnostic: CUDA trainer acceptance" version="0.1.16" hidden="true" profile="22.05">
     <description>verify actual GPU kernels, recovery and portable inference using fixed synthetic controls</description>
     <requirements>
-        <container type="docker">ghcr.io/lalityadav07/impurity_detection_gsas_ver6@sha256:ffca4923d8dd9b336008bf953e3500216566221e6677b3189e929145e814b22d</container>
+        <container type="docker">ghcr.io/lalityadav07/impurity_detection_gsas_ver6@sha256:ed6be12f2be3a7221078ffc1435450b333fbd9909205522ac5418e7d57ff99a2</container>
         <resource type="cores_min">1</resource>
         <resource type="ram_min">8192</resource>
         <resource type="cuda_device_count_min">1</resource>
@@ -10,7 +10,6 @@
     </requirements>
     <command detect_errors="exit_code"><![CDATA[
         export CUBLAS_WORKSPACE_CONFIG=:4096:8 RADAR_PREPARATION_TRAINING_DEVICE=cuda OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 &&
-        export CUDA_VISIBLE_DEVICES="\${CUDA_VISIBLE_DEVICES-0}" &&
         touch '$result_bundle' '$console_output' &&
         trap "chmod a+r '$result_bundle' '$console_output' >/dev/null 2>&1 || true" EXIT &&
         python '$runtime_probe' >> '$console_output' 2>&1 &&
@@ -45,9 +44,9 @@ All seven hardware tests must pass without skips. A visible NVIDIA device or
 a successful wrapper alone does not qualify training. No experimental inputs,
 credentials or uploaded code are accepted.
 
-The application retains the worker's CUDA binding, or limits itself to the
-first visible device when no binding was supplied. It caps its Torch allocator
-at 4 GiB. That application limit does not establish an exclusive GPU reservation.
+The application preserves the worker's CUDA binding. Exactly one CUDA device
+must be exposed by that binding or by the container runtime. It caps its Torch
+allocator at 4 GiB. That application limit does not establish an exclusive GPU reservation.
 Resource requirements express routing needs; runtime receipts separately
 record the actual device and CPU allocation. A CPU destination fails explicitly.
     ]]></help>

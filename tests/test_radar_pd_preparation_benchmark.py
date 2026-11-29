@@ -168,8 +168,8 @@ def test_embedded_decoder_accepts_data_objects_only(tmp_path,value):
 def test_cuda_controls_request_hardware_without_fabricating_cpu_entitlement(tmp_path,path):
     tool=expanded(path) if path==CUDA_TRAINING else ET.parse(path).getroot()
     assert tool.attrib['hidden']=='true'
-    assert tool.attrib['version']=='0.1.14'
-    assert tool.findtext('./requirements/container') == "ghcr.io/lalityadav07/impurity_detection_gsas_ver6@sha256:ffca4923d8dd9b336008bf953e3500216566221e6677b3189e929145e814b22d"
+    assert tool.attrib['version']=='0.1.16'
+    assert tool.findtext('./requirements/container') == "ghcr.io/lalityadav07/impurity_detection_gsas_ver6@sha256:ed6be12f2be3a7221078ffc1435450b333fbd9909205522ac5418e7d57ff99a2"
     resources={r.attrib['type']:r.text for r in tool.findall('./requirements/resource')}
     assert resources['cuda_device_count_min']=='1' and resources['gpu_memory_min']=='4096'
     assert resources['cuda_version_min']=='12.6'
@@ -178,8 +178,9 @@ def test_cuda_controls_request_hardware_without_fabricating_cpu_entitlement(tmp_
         model_asset_parts=[],model_request_b64='e30=',model_request=None,action='native',preparation_certificate='receipt.json',
         source_gpx='source.cif',model_assets='assets.zip',request_decoder='decoder.py',training_request_guard='guard.py',inline_request='encoded.txt',
         runtime_probe='probe.py',preparation_provenance='provenance.json')]))
-    # An explicitly empty scheduler binding must keep GPUs disabled.
-    assert '${CUDA_VISIBLE_DEVICES-0}' in command
+    # The wrapper must not create a binding by self-selecting host device zero.
+    # A NVIDIA runtime that exposes one device needs no CUDA env override.
+    assert 'CUDA_VISIBLE_DEVICES=' not in command
     assert 'GALAXY_SLOTS=' not in command and 'GALAXY_MEMORY_MB=' not in command
     assert 'RADAR_PREPARATION_TRAINING_DEVICE=cuda' in command and 'CUBLAS_WORKSPACE_CONFIG=:4096:8' in command
     rendered=tmp_path/'tool.xml';ET.ElementTree(tool).write(rendered,encoding='utf-8')
@@ -189,8 +190,9 @@ def test_cuda_controls_request_hardware_without_fabricating_cpu_entitlement(tmp_
         assert result.returncode==0,result.stderr
 
     prefix=command[:command.index('touch ')]
-    for supplied,expected in [(None,'0'),('',''),('GPU-site-selected','GPU-site-selected')]:
+    for supplied,expected in [(None,'__unset__'),('',''),('GPU-site-selected','GPU-site-selected'),('0,1','0,1')]:
         env=dict(os.environ);env.pop('CUDA_VISIBLE_DEVICES',None)
         if supplied is not None:env['CUDA_VISIBLE_DEVICES']=supplied
-        actual=subprocess.run(['bash','-c',prefix+'printf %s "$CUDA_VISIBLE_DEVICES"'],env=env,capture_output=True,text=True)
+        probe='if [ "${CUDA_VISIBLE_DEVICES+x}" ]; then printf %s "$CUDA_VISIBLE_DEVICES"; else printf __unset__; fi'
+        actual=subprocess.run(['bash','-c',prefix+probe],env=env,capture_output=True,text=True)
         assert actual.returncode==0 and actual.stdout==expected
