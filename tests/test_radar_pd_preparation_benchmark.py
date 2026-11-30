@@ -168,8 +168,8 @@ def test_embedded_decoder_accepts_data_objects_only(tmp_path,value):
 def test_cuda_controls_request_hardware_without_fabricating_cpu_entitlement(tmp_path,path):
     tool=expanded(path) if path==CUDA_TRAINING else ET.parse(path).getroot()
     assert tool.attrib['hidden']=='true'
-    assert tool.attrib['version']=='0.1.16'
-    assert tool.findtext('./requirements/container') == "ghcr.io/lalityadav07/impurity_detection_gsas_ver6@sha256:ed6be12f2be3a7221078ffc1435450b333fbd9909205522ac5418e7d57ff99a2"
+    assert tool.attrib['version']=='0.1.20'
+    assert tool.findtext('./requirements/container') == "ghcr.io/lalityadav07/impurity_detection_gsas_ver6@sha256:d75cbe2321a1531a790785db7b168b0778a71c690db9550281412888d7d56ada"
     resources={r.attrib['type']:r.text for r in tool.findall('./requirements/resource')}
     assert resources['cuda_device_count_min']=='1' and resources['gpu_memory_min']=='4096'
     assert resources['cuda_version_min']=='12.6'
