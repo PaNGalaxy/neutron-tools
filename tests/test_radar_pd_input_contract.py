@@ -536,9 +536,9 @@ def test_nova_interactive_uses_the_smoke_tested_release_image() -> None:
     root = _root("radar_pd_nova.xml")
     container = root.find("./requirements/container")
 
-    assert root.attrib.get("version") == "0.7.69"
+    assert root.attrib.get("version") == "0.7.70"
     assert container is not None
-    assert container.text == "ghcr.io/lalityadav07/impurity_detection_gsas_ver6@sha256:65f2323c0936aee41c2a6233d7683619547a1198b0da9ee2f7b83d188114d7f2"
+    assert container.text == "ghcr.io/lalityadav07/impurity_detection_gsas_ver6@sha256:a362e4b616616d724b94253a869c2cec11f3ba2661ff5924c22219b87b9c9e3b"
     credential = root.find("./requirements/credentials[@name='ornl_illumine']")
     assert credential is not None and credential.attrib.get("optional") == "true"
     secret = credential.find("./secret[@name='api_key']")
