@@ -1,6 +1,6 @@
-<tool id="imaginex_subhkl_predict" name="IMAGINE-X subhkl Peak Prediction" profile="22.05" version="0.3.0" python_template_version="3.5">
+<tool id="imaginex_subhkl_predict" name="IMAGINE-X subhkl Peak Prediction" profile="22.05" version="0.4.0" python_template_version="3.5">
   <requirements>
-    <container type="docker">ghcr.io/neutrons/subhkl:1.7.5</container>
+    <container type="docker">ghcr.io/neutrons/subhkl:1.7.6</container>
   </requirements>
     <command detect_errors="exit_code"><![CDATA[
 		umask 0000 &&
@@ -15,14 +15,21 @@
 		
 		#set $options = ""
 		
-		#if $wavelengthMin:
+		#if str($wavelengthMin) not in ('', 'None', 'Not available.'):
 			#set $options = $options + " --wavel-min " + str($wavelengthMin) + " " 
 		#end if
-		#if $wavelengthMax:
+		#if str($wavelengthMax) not in ('', 'None', 'Not available.'):
 			#set $options = $options + " --wavel-max " + str($wavelengthMax) + " " 
 		#end if
-		#if $space:
+		#if str($space) not in ('', 'None', 'Not available.'):
 			#set $options = $options + " --space-group '" + str($space) + "' " 
+		#end if
+		#if str($relBorder) not in ('', 'None', 'Not available.'):
+			#set $options = $options + " --rel-border-width " + str($relBorder) + " " 
+		#end if
+		#if $staticMaskFile:
+			ln -sf "$staticMaskFile" "$staticMaskFile.element_identifier" ;
+			#set $options = $options + " --static-mask-file '" + str($staticMaskFile.element_identifier) + "' " 
 		#end if
 
 		python -u -m subhkl.io.parser peak-predictor "$scan.element_identifier" $instrument "$indexer.element_identifier" out/peak_predictor.h5 --shared-pointer-out out/peak_predictor_ref.json --d-min $dMin $options &&
@@ -38,10 +45,12 @@
 			<option value="MANDI">MANDI (SNS)</option>
 			<option value="TOPAZ">TOPAZ (SNS)</option>
 		</param>
-	    <param name="wavelengthMin" type="float" value="2.8" optional="true" label="Min Wavelength" /> 
-		<param name="wavelengthMax" type="float" value="4.5" optional="true" label="Max Wavelength" /> 
+	    <param name="wavelengthMin" type="float" value="" optional="true" label="Min Wavelength (Å) (blank for solve.h5 / instrument default)" /> 
+		<param name="wavelengthMax" type="float" value="" optional="true" label="Max Wavelength (Å) (blank for solve.h5 / instrument default)" /> 
 		<param name="dMin" type="float" value="2.1" label="Minimum d-spacing (Å)" /> 
-		<param name="space" type="text" value="" optional="true" label="Space Group" /> 
+		<param name="space" type="text" value="" optional="true" label="Space Group (blank uses solve.h5 space group, or blind Bravais P 1 / C 1 / I 1 / F 1 when blind symmetry is active)" /> 
+		<param name="relBorder" type="float" value="" optional="true" label="Relative Border Exclusion Width (blank for subhkl default)" />
+		<param format="h5" name="staticMaskFile" type="data" optional="true" label="Optional Static Mask File (mask.h5)" />
 
     </inputs>
     <outputs>

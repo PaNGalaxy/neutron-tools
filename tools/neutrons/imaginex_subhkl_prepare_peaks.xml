@@ -1,6 +1,6 @@
-<tool id="imaginex_subhkl_prepare_peaks" name="IMAGINE-X subhkl Prepare Peaks" profile="22.05" version="0.3.0" python_template_version="3.5">
+<tool id="imaginex_subhkl_prepare_peaks" name="IMAGINE-X subhkl Prepare Peaks" profile="22.05" version="0.4.0" python_template_version="3.5">
   <requirements>
-    <container type="docker">ghcr.io/neutrons/subhkl:1.7.5</container>
+    <container type="docker">ghcr.io/neutrons/subhkl:1.7.6</container>
   </requirements>
   <configfiles>
     <configfile name="sitecustomize_script"><![CDATA[#raw
@@ -101,11 +101,28 @@ except Exception:
 		export PYTHONPATH=".:\${PYTHONPATH:-}" &&
 
 		#set $wl_opts = ""
-		#if str($wavelengthMin) != "":
+		#if str($wavelengthMin) not in ('', 'None', 'Not available.'):
 		    #set $wl_opts = $wl_opts + " --wavelength-min " + str($wavelengthMin)
 		#end if
-		#if str($wavelengthMax) != "":
+		#if str($wavelengthMax) not in ('', 'None', 'Not available.'):
 		    #set $wl_opts = $wl_opts + " --wavelength-max " + str($wavelengthMax)
+		#end if
+
+		#set $cell_opts = ""
+		#if $blindCell:
+		    #set $cell_opts = $cell_opts + " --blind-cell "
+		#elif str($a) not in ('', 'None', 'Not available.') and str($b) not in ('', 'None', 'Not available.') and str($c) not in ('', 'None', 'Not available.'):
+		    #set $_alpha = str($alpha) if str($alpha) not in ('', 'None', 'Not available.') else '90.0'
+		    #set $_beta = str($beta) if str($beta) not in ('', 'None', 'Not available.') else '90.0'
+		    #set $_gamma = str($gamma) if str($gamma) not in ('', 'None', 'Not available.') else '90.0'
+		    #set $cell_opts = $cell_opts + " --cell '" + str($a) + "," + str($b) + "," + str($c) + "," + $_alpha + "," + $_beta + "," + $_gamma + "' "
+		#else:
+		    #set $cell_opts = $cell_opts + " --blind-cell "
+		#end if
+		#if $blindSymmetry:
+		    #set $cell_opts = $cell_opts + " --blind-symmetry "
+		#elif str($spaceGroup) not in ('', 'None', 'Not available.'):
+		    #set $cell_opts = $cell_opts + " --space-group '" + str($spaceGroup) + "' "
 		#end if
 
 		#set $input_args = ""
@@ -118,7 +135,7 @@ except Exception:
 		LOCAL_SCRATCH="\$(mktemp -d -p "\${SUBHKL_STAGING_DIR:-\${TMPDIR:-/tmp}}" subhkl_reduce_XXXXXX)" &&
 		trap 'rm -rf "\$LOCAL_SCRATCH"' EXIT &&
 		python -u -m subhkl.io.parser reduce-batch $input_args --output-dir "\$LOCAL_SCRATCH" --instrument $instrument $wl_opts &&
-		python -u -m subhkl.io.parser merge-images "\$LOCAL_SCRATCH/*.reduce.h5" "\$LOCAL_SCRATCH/scan_master.h5" $a $b $c $alpha $beta $gamma "$spaceGroup" --shared-pointer-out out/scan_ref.json --instrument "$instrument" $src_file_opts &&
+		python -u -m subhkl.io.parser merge-images "\$LOCAL_SCRATCH/*.reduce.h5" "\$LOCAL_SCRATCH/scan_master.h5" $cell_opts --shared-pointer-out out/scan_ref.json --instrument "$instrument" $src_file_opts &&
 		rm -rf "\$LOCAL_SCRATCH" &&
 		chmod -R a+rwX out
     ]]></command>
@@ -132,13 +149,15 @@ except Exception:
 			<option value="MANDI">MANDI (SNS)</option>
 			<option value="TOPAZ">TOPAZ (SNS)</option>
 		</param>
-	    <param name="a" type="float" value="18.39" label="a"/>
-	    <param name="b" type="float" value="56.55" label="b"/>
-	    <param name="c" type="float" value="6.54" label="c"/>
-	    <param name="alpha" type="float" value="90" label="alpha"/>
-	    <param name="beta" type="float" value="90" label="beta"/>
-	    <param name="gamma" type="float" value="90" label="gamma"/>
-	    <param name="spaceGroup" type="text" value="Fdd2" label="Space Group"/>
+	    <param name="blindCell" type="boolean" checked="false" label="Blind Unit-Cell Discovery (omit unit cell from scan metadata)"/>
+	    <param name="blindSymmetry" type="boolean" checked="false" label="Blind Crystal-Symmetry Discovery (omit space group from scan metadata)"/>
+	    <param name="a" type="float" value="" optional="true" label="Unit Cell a (Å) (optional; leave blank for blind cell discovery)"/>
+	    <param name="b" type="float" value="" optional="true" label="Unit Cell b (Å) (optional; leave blank for blind cell discovery)"/>
+	    <param name="c" type="float" value="" optional="true" label="Unit Cell c (Å) (optional; leave blank for blind cell discovery)"/>
+	    <param name="alpha" type="float" value="" optional="true" label="Unit Cell alpha (deg) (default 90)"/>
+	    <param name="beta" type="float" value="" optional="true" label="Unit Cell beta (deg) (default 90)"/>
+	    <param name="gamma" type="float" value="" optional="true" label="Unit Cell gamma (deg) (default 90)"/>
+	    <param name="spaceGroup" type="text" value="" optional="true" label="Space Group (optional; leave blank for blind symmetry discovery)"/>
 	    <param name="wavelengthMin" type="float" value="" optional="true" label="Override Min Wavelength (Å)"/>
 	    <param name="wavelengthMax" type="float" value="" optional="true" label="Override Max Wavelength (Å)"/>
 
