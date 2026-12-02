@@ -373,4 +373,60 @@ def test_subhkl_cleanup_shared_worker_tool_contract(tmp_path: Path) -> None:
     compile(cfg_src, str(script_p), "exec")
 
 
+def test_subhkl_blind_cell_and_symmetry_tool_contracts() -> None:
+    prep_root = ET.parse(
+        ROOT / "tools" / "neutrons" / "imaginex_subhkl_prepare_peaks.xml"
+    ).getroot()
+    assert prep_root.attrib.get("version") == "0.4.0"
+    prep_cmd = prep_root.findtext("./command") or ""
+    assert "--blind-cell" in prep_cmd
+    assert "--blind-symmetry" in prep_cmd
+    for p_name in ("a", "b", "c", "alpha", "beta", "gamma", "spaceGroup"):
+        p_el = prep_root.find(f"./inputs/param[@name='{p_name}']")
+        assert p_el is not None
+        assert p_el.attrib.get("optional") == "true"
+        assert p_el.attrib.get("value") == ""
+
+    solve_root = ET.parse(
+        ROOT / "tools" / "neutrons" / "imaginex_subhkl_solve.xml"
+    ).getroot()
+    assert solve_root.attrib.get("version") == "0.4.0"
+    solve_cmd = solve_root.findtext("./command") or ""
+    for flag in (
+        "--blind-cell",
+        "--blind-symmetry",
+        "--cell-volume",
+        "--cell-length",
+        "--border-width",
+        "--geometry-from-h5",
+    ):
+        assert flag in solve_cmd
+    for p_name in (
+        "blindCell",
+        "blindSymmetry",
+        "cellVolume",
+        "cellLength",
+        "borderWidth",
+        "geometryFromFile",
+    ):
+        assert solve_root.find(f"./inputs/param[@name='{p_name}']") is not None
+
+    pred_root = ET.parse(
+        ROOT / "tools" / "neutrons" / "imaginex_subhkl_predict.xml"
+    ).getroot()
+    assert pred_root.attrib.get("version") == "0.4.0"
+    pred_cmd = pred_root.findtext("./command") or ""
+    assert "--rel-border-width" in pred_cmd
+    assert "--static-mask-file" in pred_cmd
+
+    int_root = ET.parse(
+        ROOT / "tools" / "neutrons" / "imaginex_subhkl_integrate.xml"
+    ).getroot()
+    assert int_root.attrib.get("version") == "0.4.0"
+    int_cmd = int_root.findtext("./command") or ""
+    assert "--auto-apply-blind-symmetry" in int_cmd
+    assert int_root.find("./inputs/param[@name='autoApplyBlindSymmetry']") is not None
+
+
+
 

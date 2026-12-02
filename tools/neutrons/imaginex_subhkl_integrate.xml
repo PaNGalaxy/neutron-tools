@@ -1,4 +1,4 @@
-<tool id="imaginex_subhkl_integrate" name="IMAGINE-X subhkl Peak Integration" profile="22.05" version="0.3.0" python_template_version="3.5">
+<tool id="imaginex_subhkl_integrate" name="IMAGINE-X subhkl Peak Integration" profile="22.05" version="0.4.0" python_template_version="3.5">
   <requirements>
     <container type="docker">ghcr.io/neutrons/subhkl:1.7.5</container>
   </requirements>
@@ -37,7 +37,7 @@
 		#if $matrix:
 			#set $options = $options + " --matrix-free " 
 		#end if
-		#if str($matrixFp) != "":
+		#if str($matrixFp) not in ('', 'None', 'Not available.'):
 			#set $options = $options + " --matrix-free-fp-target " + str($matrixFp) + " " 
 		#end if
 		#if $staticMaskFile:
@@ -45,6 +45,9 @@
 		#end if
 		#if $createVisualizations:
 			#set $options = $options + " --create-visualizations " 
+		#end if
+		#if $autoApplyBlindSymmetry:
+			#set $options = $options + " --auto-apply-blind-symmetry " 
 		#end if
 
 		python -u -m subhkl.io.parser integrator "$scan.element_identifier" $instrument "$predicted.element_identifier" out/integrator.h5 --sigmas $sigma --nominal-sigma $nominalSigma --mosaicity-bound-mrad $mosaicMrad --shape-fit-min-snr $snr --matrix-free-profile $matrixProfile --rel-border-width $relBorder --chunk-size $chunk --show-progress $options &&
@@ -80,6 +83,7 @@
 		<param name="relBorder" type="float" value="0.03" label="Relative Border Width" />
 		<param name="chunk" type="integer" value="256" label="Chunk Size" />
 		<param name="createVisualizations" type="boolean" value="false" label="Create Diagnostic PNG Visualizations" />
+		<param name="autoApplyBlindSymmetry" type="boolean" checked="false" label="Auto-Apply Recommended Space Group (Blind Symmetry Mode)" help="When integrating a blind-symmetry dataset, automatically stamp the highest-confidence space group onto integrator.h5 before exporting reflections.mtz (useful for non-interactive workflows)." />
 		
     </inputs>
     <outputs>
