@@ -536,9 +536,9 @@ def test_nova_interactive_uses_the_smoke_tested_release_image() -> None:
     root = _root("radar_pd_nova.xml")
     container = root.find("./requirements/container")
 
-    assert root.attrib.get("version") == "0.7.71"
+    assert root.attrib.get("version") == "0.7.72"
     assert container is not None
-    assert container.text == "ghcr.io/lalityadav07/impurity_detection_gsas_ver6@sha256:ba3680b752de869c1a1f60ac5fe0845edafeef5428398e334f7d3bf3fb638bf3"
+    assert container.text == "ghcr.io/lalityadav07/impurity_detection_gsas_ver6@sha256:237241cd1775d64e4b87ace882bb5b638821fb301cea9ca9cf12d2e3cc234ab3"
     credential = root.find("./requirements/credentials[@name='ornl_illumine']")
     assert credential is not None and credential.attrib.get("optional") == "true"
     secret = credential.find("./secret[@name='api_key']")
@@ -555,16 +555,16 @@ def test_analyze_uses_the_scientific_contract_checked_release_image() -> None:
     root = _root("radar_pd_analyze.xml")
     container = root.find("./requirements/container")
 
-    assert root.attrib.get("version") == "0.5.63"
+    assert root.attrib.get("version") == "0.5.64"
     assert container is not None
-    assert container.text == "ghcr.io/lalityadav07/impurity_detection_gsas_ver6@sha256:d207f8eb9510a2c0d9295295e956a9c4479aaee72741480d46df8f54b9626def"
+    assert container.text == "ghcr.io/lalityadav07/impurity_detection_gsas_ver6@sha256:7ea430cd5d1e0ed9ee450e93373aedf24b151960a48d4fb3e5b8309e95be83f8"
 
 
 def test_library_builder_and_analyze_share_reviewed_occupancy_contract() -> None:
     builder = _root("radar_pd_library_builder.xml")
     analyze = _root("radar_pd_analyze.xml")
-    assert builder.attrib["version"] == "0.3.33"
-    assert builder.findtext("./requirements/container") == "ghcr.io/lalityadav07/impurity_detection_gsas_ver6@sha256:d207f8eb9510a2c0d9295295e956a9c4479aaee72741480d46df8f54b9626def"  # Scientific library contracts are retained; both workers share the allocation guard.
+    assert builder.attrib["version"] == "0.3.34"
+    assert builder.findtext("./requirements/container") == "ghcr.io/lalityadav07/impurity_detection_gsas_ver6@sha256:7ea430cd5d1e0ed9ee450e93373aedf24b151960a48d4fb3e5b8309e95be83f8"  # Scientific library contracts are retained; both workers share the allocation guard.
     policy = builder.find("./inputs/param[@name='reviewed_occupancy_excess']")
     assert policy is not None
     assert [(option.attrib["value"], option.attrib.get("selected"))
