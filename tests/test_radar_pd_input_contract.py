@@ -536,9 +536,9 @@ def test_nova_interactive_uses_the_smoke_tested_release_image() -> None:
     root = _root("radar_pd_nova.xml")
     container = root.find("./requirements/container")
 
-    assert root.attrib.get("version") == "0.7.70"
+    assert root.attrib.get("version") == "0.7.71"
     assert container is not None
-    assert container.text == "ghcr.io/lalityadav07/impurity_detection_gsas_ver6@sha256:a362e4b616616d724b94253a869c2cec11f3ba2661ff5924c22219b87b9c9e3b"
+    assert container.text == "ghcr.io/lalityadav07/impurity_detection_gsas_ver6@sha256:ba3680b752de869c1a1f60ac5fe0845edafeef5428398e334f7d3bf3fb638bf3"
     credential = root.find("./requirements/credentials[@name='ornl_illumine']")
     assert credential is not None and credential.attrib.get("optional") == "true"
     secret = credential.find("./secret[@name='api_key']")
@@ -555,16 +555,16 @@ def test_analyze_uses_the_scientific_contract_checked_release_image() -> None:
     root = _root("radar_pd_analyze.xml")
     container = root.find("./requirements/container")
 
-    assert root.attrib.get("version") == "0.5.62"
+    assert root.attrib.get("version") == "0.5.63"
     assert container is not None
-    assert container.text == "ghcr.io/lalityadav07/impurity_detection_gsas_ver6@sha256:751ca5eb1bd00b761c08ea1dbff52d99b06eb826cc15540be56fa8ac87188dec"
+    assert container.text == "ghcr.io/lalityadav07/impurity_detection_gsas_ver6@sha256:d207f8eb9510a2c0d9295295e956a9c4479aaee72741480d46df8f54b9626def"
 
 
 def test_library_builder_and_analyze_share_reviewed_occupancy_contract() -> None:
     builder = _root("radar_pd_library_builder.xml")
     analyze = _root("radar_pd_analyze.xml")
-    assert builder.attrib["version"] == "0.3.32"
-    assert builder.findtext("./requirements/container") == "ghcr.io/lalityadav07/impurity_detection_gsas_ver6@sha256:751ca5eb1bd00b761c08ea1dbff52d99b06eb826cc15540be56fa8ac87188dec"  # Scientific library contracts are retained; both workers share the allocation guard.
+    assert builder.attrib["version"] == "0.3.33"
+    assert builder.findtext("./requirements/container") == "ghcr.io/lalityadav07/impurity_detection_gsas_ver6@sha256:d207f8eb9510a2c0d9295295e956a9c4479aaee72741480d46df8f54b9626def"  # Scientific library contracts are retained; both workers share the allocation guard.
     policy = builder.find("./inputs/param[@name='reviewed_occupancy_excess']")
     assert policy is not None
     assert [(option.attrib["value"], option.attrib.get("selected"))
@@ -589,8 +589,8 @@ def test_reviewed_refinement_uses_the_matching_scientific_image() -> None:
     stage_projects = root.find("./outputs/collection[@name='stage_projects']")
 
     assert root.attrib.get("id") == "neutrons_radar_pd_refine_recipe_prototype"
-    assert root.attrib.get("version") == "0.3.32"
-    assert container is not None and container.text == "ghcr.io/lalityadav07/impurity_detection_gsas_ver6@sha256:af16ea2d9014ab1db5f8b21ecccd6334a742d5215f450b2e0bff3b250bec242f"
+    assert root.attrib.get("version") == "0.3.33"
+    assert container is not None and container.text == "ghcr.io/lalityadav07/impurity_detection_gsas_ver6@sha256:6ff12f3b2eea40fd95375784a272eba7f77cbd7bc67d0501e989fe4d78972231"
     assert "/opt/radar-pd/scripts/ndip_refinement.py" in command
     assert "'$recipe_request'" in command
     assert source is not None and source.attrib.get("format") == "binary"
@@ -602,16 +602,16 @@ def test_reviewed_refinement_uses_the_matching_scientific_image() -> None:
 
 def test_model_worker_uses_the_reviewed_shared_native_kernel_image() -> None:
     root = _root("radar_pd_model_campaign.xml")
-    assert root.attrib["version"] == "0.3.23"
-    assert root.findtext("./requirements/container") == "ghcr.io/lalityadav07/impurity_detection_gsas_ver6@sha256:af16ea2d9014ab1db5f8b21ecccd6334a742d5215f450b2e0bff3b250bec242f"
+    assert root.attrib["version"] == "0.3.24"
+    assert root.findtext("./requirements/container") == "ghcr.io/lalityadav07/impurity_detection_gsas_ver6@sha256:6ff12f3b2eea40fd95375784a272eba7f77cbd7bc67d0501e989fe4d78972231"
 
 
 def test_live_snapshot_worker_publishes_verified_projects_without_credentials() -> None:
     root = _root("radar_pd_live_snapshot.xml")
-    assert root.attrib["version"] == "0.1.26"
+    assert root.attrib["version"] == "0.1.27"
     # Galaxy strips and joins command lines; shell continuations become argv spaces.
     assert not any(line.rstrip().endswith("\\") for line in root.findtext("command").splitlines())
-    assert root.findtext("./requirements/container") == "ghcr.io/lalityadav07/impurity_detection_gsas_ver6@sha256:af16ea2d9014ab1db5f8b21ecccd6334a742d5215f450b2e0bff3b250bec242f"
+    assert root.findtext("./requirements/container") == "ghcr.io/lalityadav07/impurity_detection_gsas_ver6@sha256:6ff12f3b2eea40fd95375784a272eba7f77cbd7bc67d0501e989fe4d78972231"
     assert {p.attrib["name"] for p in root.findall("./inputs/param")} == {
         "packet", "response_cache", "preparation_evidence", "dispatch_key"
     }
