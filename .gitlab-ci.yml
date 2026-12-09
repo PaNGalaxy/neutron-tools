@@ -106,7 +106,7 @@ redeploy_k8s_galaxy:
 
       echo "Tools synced."
   rules:
-    - if: $CI_COMMIT_BRANCH == "prototype"
+    - if: $CI_COMMIT_BRANCH == "prototype-toolssync"
       changes:
         - ".gitlab-ci.yml"
         - "tools/neutrons/**/*"
